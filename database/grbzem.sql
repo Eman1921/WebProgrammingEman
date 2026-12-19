@@ -78,8 +78,8 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 
 INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
-(1, 'Sample', 'Customer', 'customer@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'customer'),
-(2, 'Sample', 'Admin', 'admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'admin');
+(1, 'Sample', 'Customer', 'customer@example.com', '$2y$10$Dwbbm9rgWG2vd3uibjCbLeUrqkeZUOEZfntGfe/foEH9vqKgsNAZ2', 'customer'),
+(2, 'Sample', 'Admin', 'admin@example.com', '$2y$10$XEQAXmJHPJb0TDncenRANOO.IkW0qzTsSv0jY7FMYczMc59m7B/vC', 'admin');
 
 INSERT INTO categories (id, name, description) VALUES
 (1, 'Premier League Home Shirts', 'Home shirts from Premier League clubs.'),
@@ -91,6 +91,26 @@ INSERT INTO kits (id, category_id, team_name, season, kit_type, name, descriptio
 (3, 1, 'Chelsea', '2026/27', 'home', 'Home Shirt', 'Chelsea home shirt.', 'M', 84.00, 8, 'frontend/assets/images/chelsea-home.jpg'),
 (4, 1, 'Liverpool', '2026/27', 'home', 'Home Shirt', 'Liverpool home shirt.', 'M', 84.00, 9, 'frontend/assets/images/liverpool-home.png'),
 (5, 2, 'Leeds United', '2025/26', 'home', 'Home Shirt', 'Leeds United home shirt.', 'M', 79.00, 6, 'frontend/assets/images/leeds-home.jpg');
+
+INSERT INTO kits (category_id, team_name, season, kit_type, name, description, size, price, stock_quantity, image_path) VALUES
+(1, 'Brighton', '2026/27', 'home', 'Home Shirt', 'Brighton home shirt.', 'M', 84.00, 10, 'frontend/assets/images/brighton-home.jpg'),
+(1, 'Newcastle United', '2026/27', 'home', 'Home Shirt', 'Newcastle United home shirt.', 'M', 84.00, 10, 'frontend/assets/images/newcastle-home.png'),
+(1, 'Manchester United', '2026/27', 'home', 'Home Shirt', 'Manchester United home shirt.', 'M', 84.00, 10, 'frontend/assets/images/manchester-united-home.png'),
+(1, 'Aston Villa', '2026/27', 'home', 'Home Shirt', 'Aston Villa home shirt.', 'M', 84.00, 10, 'frontend/assets/images/aston-villa-home.jpg'),
+(1, 'AFC Bournemouth', '2026/27', 'home', 'Home Shirt', 'AFC Bournemouth home shirt.', 'M', 84.00, 10, 'frontend/assets/images/bournemouth-home.png'),
+(1, 'Brentford', '2026/27', 'home', 'Home Shirt', 'Brentford home shirt.', 'M', 84.00, 10, 'frontend/assets/images/brentford-home.jpg'),
+(1, 'Coventry City', '2026/27', 'home', 'Home Shirt', 'Coventry City home shirt.', 'M', 84.00, 10, 'frontend/assets/images/coventry-home.jpg'),
+(1, 'Crystal Palace', '2026/27', 'home', 'Home Shirt', 'Crystal Palace home shirt.', 'M', 84.00, 10, 'frontend/assets/images/crystal-palace-home.jpg'),
+(1, 'Everton', '2026/27', 'home', 'Home Shirt', 'Everton home shirt.', 'M', 84.00, 10, 'frontend/assets/images/everton-home.jpg'),
+(1, 'Fulham', '2026/27', 'home', 'Home Shirt', 'Fulham home shirt.', 'M', 84.00, 10, 'frontend/assets/images/fulham-home.jpg'),
+(1, 'Hull City', '2026/27', 'home', 'Home Shirt', 'Hull City home shirt.', 'M', 84.00, 10, 'frontend/assets/images/hull-city-home.jpg'),
+(1, 'Ipswich Town', '2026/27', 'home', 'Home Shirt', 'Ipswich Town home shirt.', 'M', 84.00, 10, 'frontend/assets/images/ipswich-home.jpg'),
+(1, 'Nottingham Forest', '2026/27', 'home', 'Home Shirt', 'Nottingham Forest home shirt.', 'M', 84.00, 10, 'frontend/assets/images/nottingham-forest-home-white-bg.jpg'),
+(1, 'Sunderland', '2026/27', 'home', 'Home Shirt', 'Sunderland home shirt.', 'M', 84.00, 10, 'frontend/assets/images/sunderland-home-front.jpg'),
+(1, 'Tottenham Hotspur', '2026/27', 'home', 'Home Shirt', 'Tottenham Hotspur home shirt.', 'M', 84.00, 10, 'frontend/assets/images/tottenham-home.png'),
+(2, 'Burnley', '2025/26', 'home', 'Home Shirt', 'Burnley home shirt.', 'M', 84.00, 10, 'frontend/assets/images/burnley-home.jpg'),
+(2, 'West Ham United', '2025/26', 'home', 'Home Shirt', 'West Ham United home shirt.', 'M', 84.00, 10, 'frontend/assets/images/west-ham-home.webp'),
+(2, 'Wolverhampton Wanderers', '2025/26', 'home', 'Home Shirt', 'Wolverhampton Wanderers home shirt.', 'M', 84.00, 10, 'frontend/assets/images/wolves-home.jpg');
 
 INSERT INTO orders (id, user_id, status, total_amount) VALUES
 (1, 1, 'paid', 168.00),

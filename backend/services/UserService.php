@@ -41,6 +41,13 @@ class UserService extends BaseService
         return $this->without_password_hash($this->update_record($data, $id));
     }
 
+    public function check_admin_access(int $id, array $user, ?array $data = null): void
+    {
+        if ($id === (int) $user['id'] && ($data['role'] ?? null) !== 'admin') {
+            throw new ValidationException('You cannot remove your own administrator access.');
+        }
+    }
+
     public function delete(int $id): bool
     {
         $this->get_by_id($id);
@@ -52,11 +59,20 @@ class UserService extends BaseService
 
     private function validate(array $data, int $id = 0): array
     {
-        Validator::required($data, ['first_name', 'last_name', 'email', 'password_hash', 'role']);
+        Validator::required($data, ['first_name', 'last_name', 'email', 'role']);
         Validator::string($data, 'first_name', 1, 100);
         Validator::string($data, 'last_name', 1, 100);
         Validator::string($data, 'email', 3, 150);
-        Validator::string($data, 'password_hash', 1, 255);
+        unset($data['password_hash']);
+        if (!$id || isset($data['password']) && $data['password'] !== '') {
+            Validator::required($data, ['password']);
+            Validator::string($data, 'password', 8, 72);
+            if (strlen($data['password']) > 72) {
+                throw new ValidationException('Password is too long.');
+            }
+            $data['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
+        }
+        unset($data['password']);
         Validator::choice($data, 'role', ['customer', 'admin']);
 
         $data['first_name'] = trim($data['first_name']);
@@ -66,10 +82,9 @@ class UserService extends BaseService
             throw new ValidationException("Field 'email' must be a valid email address.");
         }
 
-        foreach ($this->dao->get_all() as $user) {
-            if (strtolower($user['email']) === $data['email'] && (int) $user['id'] !== $id) {
-                throw new ValidationException('A user with this email address already exists.');
-            }
+        $existing = $this->dao->get_by_email($data['email']);
+        if ($existing && (int) $existing['id'] !== $id) {
+            throw new ValidationException('A user with this email address already exists.');
         }
 
         unset($data['id']);

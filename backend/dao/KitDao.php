@@ -20,6 +20,14 @@ class KitDao extends BaseDao
         ]);
     }
 
+    public function reserve(int $id, int $quantity): bool
+    {
+        return $this->execute(
+            'UPDATE kits SET stock_quantity = stock_quantity - :quantity WHERE id = :id AND stock_quantity >= :needed',
+            ['quantity' => $quantity, 'id' => $id, 'needed' => $quantity]
+        ) === 1;
+    }
+
     public function get_by_category(int $category_id): array
     {
         return $this->query(

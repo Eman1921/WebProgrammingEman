@@ -43,3 +43,18 @@
 1. The first Composer install failed because the XAMPP command-line PHP had its ZIP extension disabled. I noticed Composer’s error, enabled the ZIP extension for that install command, and reran it successfully.
 2. The first user update validation compared the submitted email with existing users without excluding the user being updated. I noticed that an unchanged email would be rejected, changed the validation to ignore the current user id, and verified that a user update with the same email succeeds.
 3. The first weather form handler looked for its status message inside the form, while the page markup places the message next to the form. I noticed the mismatch while reviewing the page and script, then changed the handler to find the message in the surrounding panel.
+
+## Milestone 4
+
+### Tools and tasks
+
+- I reviewed the Milestone 4 requirements, course materials, and Week 7 examples. I implemented password hashing, JWT authentication, authorization and ownership rules, and connected the storefront and admin screens.
+- I used OpenAI Codex to assist with middleware, logging, Swagger documentation, database adjustments, and debugging. I provided the course materials and asked it to follow the existing project structure.
+- I manually tested authentication, user roles, CRUD operations, registration, checkout, and reviews using XAMPP. Codex assisted with additional tests, error handling, weather validation, and mobile layout checks.
+- My estimated contribution was 60%, while Codex assisted with approximately 40% of the work.
+
+### Where the assistant was wrong
+
+1. The first route edits omitted a closing parenthesis before addMiddleware. Inspection of the generated route files exposed the syntax error. Codex corrected the route endings and reran PHP syntax and HTTP checks.
+2. A weather request with an array in the days field returned 500. The error log showed a TypeError before validation. Codex moved type checking into the service validation and verified malformed city and days inputs now return 400.
+3. The first admin order item implementation changed a quantity without updating the order total. Reviewing the admin CRUD test showed the discrepancy. Codex added a transaction to recalculate affected totals and checked that changing the quantity changed the total and an inconsistent direct edit was rejected.

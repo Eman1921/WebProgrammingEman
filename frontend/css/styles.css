@@ -1871,6 +1871,7 @@ h2 em {
 }
 
 .account-avatar {
+    flex-shrink: 0;
     display: grid;
     width: 50px;
     height: 50px;
@@ -2554,4 +2555,78 @@ h2 em {
     *::after {
         transition-duration: 0.01ms !important;
     }
+}
+
+[hidden] { display: none !important; }
+#notice {
+    position: fixed;
+    z-index: 1050;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    width: max-content;
+    max-width: 92vw;
+    padding: 14px 22px;
+    color: var(--paper);
+    background: var(--ink);
+    border-left: 5px solid var(--pitch);
+    box-shadow: 0 8px 24px #17251f25;
+}
+.shop-filters, .management-tabs, .actions, .quantity, .management-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.shop-filters > * { max-width: 100%; }
+.product-card, .account-main, .cart-items, .cart-item-main, .management-row > *, .matchday-panel { min-width: 0; }
+.product-club, .product-info, .detail-copy, .account-view, .cart-row, .record, .order-summary { overflow-wrap: anywhere; }
+.product-club, .product-tag, .hero-art-topline, #account-role { text-transform: uppercase; }
+.matchday-panels { grid-template-columns: 2fr 1fr; }
+.matchday-panel.panel-dark .weather-message { color: var(--paper); max-width: 100%; }
+.weather-results { width: 100%; }
+.admin-banner { padding: 34px; min-height: 180px; }
+.admin-banner h1 { font-size: clamp(42px, 5vw, 66px); }
+.admin-banner h1 em, .matchday-hero h1 em { color: var(--pitch); }
+.management-tabs { padding: 22px 0; border-bottom: 1px solid var(--line); }
+.management-tabs a, .actions button, .quantity button, .plain {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 9px 15px;
+    font-size: 13px;
+    text-decoration: none;
+}
+.management-tabs a.current, .management-tabs a:hover, .actions button:hover, .quantity button:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+.quantity button { padding: 4px 10px; }
+.actions button[data-remove] { color: #993722; }
+.actions button[data-remove]:hover { color: white; background: #993722; }
+.management-heading { justify-content: space-between; margin: 24px 0; }
+.management-heading h2, .record-form h3, .account-main h2, .related-section h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+}
+.record { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.record p { margin: 6px 0 12px; }
+.record-form { display: grid; gap: 18px; background: var(--paper-deep); padding: 24px; margin: 20px 0; }
+.record-form label, .record-fields small { display: block; font-size: 12px; font-weight: bold; }
+.record-form label::first-letter, .record-fields small::first-letter { text-transform: uppercase; }
+.record-form input, .record-form select, .record-form textarea { margin-top: 6px; }
+.record-fields small { color: #516558; margin-bottom: 4px; }
+.record-form .plain { margin-left: 10px; }
+.editor-fields, .record-fields { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.record-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); font-size: 14px; }
+.management-row { display: grid; grid-template-columns: 50px 1fr auto; gap: 16px; align-items: start; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 800px) {
+    .management-row, .matchday-panels { grid-template-columns: 1fr; }
+    .admin-banner, .shop-filters { align-items: flex-start; flex-direction: column; }
+    .shop-filters, .shop-filters .search-field, .shop-filters .sort-select { width: 100%; }
+    .admin-banner { gap: 20px; }
+    .cart-row { flex-wrap: wrap; }
 }

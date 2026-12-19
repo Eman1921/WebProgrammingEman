@@ -4,7 +4,7 @@ use OpenApi\Attributes as OA;
 
 class WeatherPaths
 {
-    #[OA\Get(path: '/weather/forecast', tags: ['weather'], summary: 'Get a city weather forecast', parameters: [
+    #[OA\Get(path: '/weather/forecast', security: [], tags: ['weather'], summary: 'Get a city weather forecast', parameters: [
         new OA\Parameter(name: 'city', in: 'query', required: true, description: 'City name', example: 'Sarajevo', schema: new OA\Schema(type: 'string', minLength: 2, maxLength: 50)),
         new OA\Parameter(name: 'days', in: 'query', required: false, description: 'Number of forecast days, from 1 to 16; default is 7', example: 7, schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 16))
     ], responses: [

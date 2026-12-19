@@ -52,6 +52,9 @@ class Validator
         }
 
         $value = (float) $value;
+        if ($value > 99999999.99 || round($value, 2) !== $value) {
+            throw new ValidationException("Field '{$field}' must be a valid amount with at most two decimal places.");
+        }
         if ($value < $min) {
             throw new ValidationException("Field '{$field}' must be at least {$min}.");
         }

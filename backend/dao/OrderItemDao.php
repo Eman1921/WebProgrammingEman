@@ -14,6 +14,14 @@ class OrderItemDao extends BaseDao
         ]);
     }
 
+    public function get_by_user(int $id): array
+    {
+        return $this->query(
+            'SELECT i.* FROM order_items i JOIN orders o ON i.order_id = o.id WHERE o.user_id = :id ORDER BY i.id',
+            ['id' => $id]
+        );
+    }
+
     public function get_by_order(int $order_id): array
     {
         return $this->query(

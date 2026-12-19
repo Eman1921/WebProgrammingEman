@@ -54,6 +54,9 @@ class KitService extends BaseService
         Validator::string($data, 'name', 1, 150);
         Validator::string($data, 'size', 1, 10);
         Validator::string($data, 'image_path', 1, 255);
+        if (!preg_match('#^frontend/assets/images/[A-Za-z0-9._ -]+\.(png|jpe?g|webp|gif)$#i', trim($data['image_path']))) {
+            throw new ValidationException('Enter a local shirt image path such as frontend/assets/images/arsenal-home.png.');
+        }
         if (array_key_exists('description', $data)) {
             Validator::string($data, 'description', 0, 5000, true);
         }

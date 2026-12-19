@@ -18,17 +18,30 @@ class ReviewService extends BaseService
         $this->kit_service = new KitService();
     }
 
-    public function add(array $data): array
+    public function add(array $data, array $user): array
     {
+        if ($user['role'] !== 'admin' || !isset($data['user_id'])) {
+            $data['user_id'] = $user['id'];
+        }
         $data = $this->validate($data);
         return $this->dao->add($data);
     }
 
-    public function update(array $data, int $id): array
+    public function remove(int $id, array $user): bool
     {
-        $this->get_by_id($id);
+        $this->check_owner($this->get_by_id($id), $user);
+        return parent::delete($id);
+    }
+
+    public function update(array $data, int $id, array $user): array
+    {
+        $review = $this->get_by_id($id);
+        $this->check_owner($review, $user);
+        if ($user['role'] !== 'admin') {
+            $data['user_id'] = $user['id'];
+            $data['kit_id'] = $review['kit_id'];
+        }
         $data = $this->validate($data);
-        unset($data['user_id'], $data['kit_id']);
         return $this->update_record($data, $id);
     }
 
