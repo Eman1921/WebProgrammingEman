@@ -18,17 +18,65 @@ class OrderItemService extends BaseService
         $this->kit_service = new KitService();
     }
 
+    public function get_for_user(array $user): array
+    {
+        return $user['role'] === 'admin' ? $this->get_all() : $this->dao->get_by_user($user['id']);
+    }
+
+    public function get_one_for_user(int $id, array $user): array
+    {
+        $record = $this->get_by_id($id);
+        $this->check_owner($this->order_service->get_by_id($record['order_id']), $user);
+        return $record;
+    }
+
     public function add(array $data): array
     {
         $data = $this->validate($data);
-        return $this->dao->add($data);
+        $this->dao->begin_transaction();
+        try {
+            $line = $this->dao->add($data);
+            $this->order_service->refresh_total($line['order_id']);
+            $this->dao->commit();
+            return $line;
+        } catch (Throwable $error) {
+            $this->dao->rollback();
+            throw $error;
+        }
     }
 
     public function update(array $data, int $id): array
     {
-        $this->get_by_id($id);
+        $previous = $this->get_by_id($id);
         $data = $this->validate($data);
-        return $this->update_record($data, $id);
+        $this->dao->begin_transaction();
+        try {
+            $line = $this->update_record($data, $id);
+            $this->order_service->refresh_total($previous['order_id']);
+            if ($line['order_id'] !== $previous['order_id']) {
+                $this->order_service->refresh_total($line['order_id']);
+            }
+            $this->dao->commit();
+            return $line;
+        } catch (Throwable $error) {
+            $this->dao->rollback();
+            throw $error;
+        }
+    }
+
+    public function delete(int $id): bool
+    {
+        $line = $this->get_by_id($id);
+        $this->dao->begin_transaction();
+        try {
+            $deleted = parent::delete($id);
+            $this->order_service->refresh_total($line['order_id']);
+            $this->dao->commit();
+            return $deleted;
+        } catch (Throwable $error) {
+            $this->dao->rollback();
+            throw $error;
+        }
     }
 
     private function validate(array $data): array

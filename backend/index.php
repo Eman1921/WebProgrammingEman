@@ -1,5 +1,6 @@
 <?php
 
+ini_set('display_errors', '0');
 require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/services/HttpException.php';
 require_once __DIR__ . '/services/Validator.php';
@@ -20,47 +21,36 @@ Flight::register('order_item_service', 'OrderItemService');
 Flight::register('review_service', 'ReviewService');
 Flight::register('weather_service', 'WeatherService');
 
-Flight::map('error', function (Throwable $error) {
-    if ($error instanceof HttpException) {
-        $status = $error->get_status();
-        $message = $error->getMessage();
-    } else {
-        $status = 500;
-        $message = 'Something went wrong on the server. Please try again later.';
-        error_log($error);
-    }
 
-    Flight::response()
-        ->clearBody()
-        ->status($status)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['status' => $status, 'error' => $message]))
-        ->send();
+require_once __DIR__ . '/utils/Logger.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/services/AuthService.php';
+
+Flight::register('auth_service', 'AuthService');
+Flight::before('start', function () {
+    (new RequestLogMiddleware())->before();
 });
-
-Flight::map('notFound', function () {
-    $request = Flight::request();
-    $url = strtok($request->url, '?');
-    $message = 'Endpoint ' . $request->method . ' ' . $url . ' does not exist.';
-
-    Flight::response()
-        ->clearBody()
-        ->status(404)
-        ->header('Content-Type', 'application/json')
-        ->write(json_encode(['status' => 404, 'error' => $message]))
-        ->send();
-});
+$errorHandler = new ErrorMiddleware();
+Flight::map('error', [$errorHandler, 'handle']);
+Flight::map('notFound', [$errorHandler, 'not_found']);
 
 Flight::route('GET /', function () {
     Flight::json(['app' => 'GrbZem API', 'message' => 'The backend is running.']);
-});
+})->addMiddleware(new AuthMiddleware(true));
 
-require_once __DIR__ . '/routes/UserRoutes.php';
+require_once __DIR__ . '/routes/AuthRoutes.php';
 require_once __DIR__ . '/routes/CategoryRoutes.php';
 require_once __DIR__ . '/routes/KitRoutes.php';
-require_once __DIR__ . '/routes/OrderRoutes.php';
-require_once __DIR__ . '/routes/OrderItemRoutes.php';
-require_once __DIR__ . '/routes/ReviewRoutes.php';
 require_once __DIR__ . '/routes/WeatherRoutes.php';
+require_once __DIR__ . '/routes/ReviewRoutes.php';
+
+Flight::group('', function () {
+    require_once __DIR__ . '/routes/UserRoutes.php';
+    require_once __DIR__ . '/routes/OrderRoutes.php';
+    require_once __DIR__ . '/routes/OrderItemRoutes.php';
+}, [new AuthMiddleware()]);
 
 Flight::start();

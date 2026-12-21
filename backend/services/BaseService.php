@@ -29,6 +29,13 @@ abstract class BaseService
         return $record;
     }
 
+    protected function check_owner(array $record, array $user): void
+    {
+        if ($user['role'] !== 'admin' && (int) $record['user_id'] !== (int) $user['id']) {
+            throw new ForbiddenException('This record belongs to another customer.');
+        }
+    }
+
     protected function update_record(array $data, int $id): array
     {
         $this->get_by_id($id);

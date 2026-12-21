@@ -1,38 +1,41 @@
 # GrbZem
 
-GrbZem is a responsive single-page storefront concept for Premier League home shirts. Milestone 3 adds a PHP REST API with business services, FlightPHP routes, OpenAPI documentation, and a Matchday weather feature powered by Open-Meteo.
+GrbZem is a single-page shop for Premier League home shirts. The storefront uses HTML, CSS, Bootstrap and JavaScript. The REST API uses FlightPHP, PDO and MySQL. Milestone 4 adds JWT sessions, role and ownership checks, request and error logs, and a connected storefront.
 
-## Database
+## Local setup
 
-Import `database/grbzem.sql` to create the MySQL database and six related tables:
+1. Place the project in `C:\xampp\htdocs\WebProgrammingEman`. Start Apache and MySQL in XAMPP.
+2. For a fresh database, import `database/grbzem.sql` once in phpMyAdmin. It creates `grbzem` with 23 shirts, two user accounts and sample orders and reviews. Avoid importing the seed rows over existing records.
+3. Install the packages from the lock file by running `composer install` in `backend` with PHP 8.2 or later, PDO MySQL, cURL and ZIP enabled.
+4. Copy `backend/config/config.example.php` to `backend/config/config.php` if you do not already have a local configuration. Set the local database credentials. In `JWT_SECRET()` replace the empty fallback with a private random secret or set the JWT_SECRET environment variable. Generate it locally with `C:\xampp\php\php.exe -r "echo bin2hex(random_bytes(32));"`. Keep the same secret across requests and keep it out of version control.
+5. Open the [storefront](http://localhost/WebProgrammingEman/frontend/), [API](http://localhost/WebProgrammingEman/backend/) or [Swagger UI](http://localhost/WebProgrammingEman/backend/public/v1/docs/). Enable Apache rewrite rules and allow .htaccess if routes fail to load.
 
-- `users` can place many `orders` and write many `reviews`.
-- `categories` can contain many `kits`.
-- `orders` contain many `order_items`.
-- Each `order_item` refers to one `kit` and stores its quantity and purchase price.
-- Each `review` belongs to one `user` and one `kit`.
+## Local sample accounts
 
-The schema uses primary and foreign keys, unique values, and data constraints. DAO classes are in `backend/dao/`; entity services in `backend/services/` validate input and apply relationship rules before calling DAOs.
+| Role | Email | Password |
+| --- | --- | --- |
+| Customer | customer@example.com | Customer123! |
+| Admin | admin@example.com | Admin123! |
 
-## Run locally with XAMPP
+These are demo credentials for local use. The database stores password hashes. Registration always creates a customer. A successful registration or login returns a user and a JWT valid for 24 hours. Swagger accepts the token alone in **Authorize**.
 
-1. Start Apache and MySQL in the XAMPP Control Panel.
-2. Import `database/grbzem.sql` with phpMyAdmin, or run `C:\xampp\mysql\bin\mysql.exe -u root < database\grbzem.sql` from the project folder.
-3. Copy `backend/config/config.example.php` to `backend/config/config.php`. The example settings use the default local XAMPP database. Keep `config.php` local.
-4. In the `backend` folder, run `composer install` to install FlightPHP and swagger-php from `composer.lock`.
-5. Open the storefront at `http://localhost/WebProgrammingEman/frontend/`.
-6. Open the API at `http://localhost/WebProgrammingEman/backend/` and the interactive API documentation at `http://localhost/WebProgrammingEman/backend/public/v1/docs/`.
+## Access and data
 
-The API supports list, read-by-id, create, update, and delete routes for users, categories, kits, orders, order items, and reviews. Requests and responses use JSON. Successful creation returns 201; validation failures return 400; missing records or routes return 404; unexpected server errors return 500.
+- Guests can browse kits by category, view reviews, use the bag and check Matchday weather.
+- Customers can place orders, view their profile and order history, and create, edit and delete their own reviews. Orders and order items are filtered by the signed-in user. The bag is held in the browser and cleared at checkout or logout.
+- Admins can open [Manage store](http://localhost/WebProgrammingEman/frontend/#admin) and manage all six entities. An admin cannot remove their own admin access. Delete dependent records before deleting their parent.
+- A user can have many orders and reviews. A category contains kits. An order item links one order to one kit and records the quantity and purchase price. A review links one user to one kit.
+- Each kit record represents one size. Store its image under `frontend/assets/images/` and enter the project-relative path in the kit form.
+- Checkout creates a pending order with its items and reserves stock in one transaction. It takes prices from the database and the customer ID from the session. It collects no payment. Administrative edits to order items recalculate the order total. Inventory is managed separately in Kits for manual admin adjustments.
 
-## Matchday weather
+## Request flow and logs
 
-The Matchday view requests a city forecast from the GrbZem backend. The backend calls the Open-Meteo geocoding and forecast services with connection and total timeouts, checks the HTTP response and JSON data, and returns a friendly error if the service is unavailable. Open-Meteo does not require an API key. Its endpoint URLs and timeout are in the configuration class; no external key or secret is committed.
+A customer clicks **Place order**. The bag screen sends kit IDs and quantities through the shared REST client to `POST /checkout`. Flight runs authentication, then the route passes the verified user and items to OrderService. The DAOs update stock and save the order and items. A successful response returns 201 and the account screen reloads the order history. An unavailable item rolls back the whole purchase.
 
-Try the endpoint with `http://localhost/WebProgrammingEman/backend/weather/forecast?city=Sarajevo&days=5`. The `city` parameter accepts 2–50 characters; `days` is optional and accepts 1–16.
+The client sends the JWT in the Authorization header. A missing or invalid session returns 401, and a forbidden action returns 403. The server logs API requests, successful sign-ins, registrations and external requests in `backend/logs/info.log`. Failed logins, access denials, server errors and external failures go to `backend/logs/error.log`. Open these files locally. They are excluded from version control.
 
-## Roles and test data
+## Matchday
 
-The planned roles are `customer` and `admin`. The SQL file includes sample users, but they are database records rather than login accounts. Authentication and role-based access are scheduled for Milestone 4.
+[Matchday](http://localhost/WebProgrammingEman/frontend/#matchday) shows a five-day forecast for a city. Open-Meteo geocoding and forecast requests run on the backend with timeouts. The service requires no API key. If it is unavailable, the panel displays an error and the rest of the shop remains usable.
 
-The Matchday weather feature is connected to the backend. Connecting entity management throughout the storefront is planned for Milestone 4. Deployment and a live link are planned for Milestone 5.
+Deployment and a live link are scheduled for Milestone 5.

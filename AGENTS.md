@@ -2,12 +2,12 @@
 
 ## Project
 
-GrbZem is a responsive single-page storefront concept for Premier League home shirts. The current milestone provides a PHP REST API, six entity services and DAOs, OpenAPI documentation, and an Open-Meteo weather endpoint used by the Matchday view. Planned roles are customer and admin. Entities are users, categories, kits, orders, order items, and reviews.
+GrbZem is a responsive single-page storefront for Premier League home shirts. Milestone 4 connects the storefront to the REST API, including Matchday weather, customer orders and reviews, and admin management. Roles are customer and admin. Entities are users, categories, kits, orders, order items, and reviews.
 
 ## Technology stack
 
 - Frontend: HTML, CSS, JavaScript, Bootstrap 5, and single-page navigation.
-- Backend: PHP, FlightPHP 3, and PDO for MySQL access.
+- Backend: PHP, FlightPHP 3, firebase/php-jwt 7, and PDO for MySQL access.
 - API documentation: swagger-php 6 and Swagger UI.
 - Local environment: XAMPP.
 - Database: MySQL or the MariaDB server included with XAMPP.
@@ -24,7 +24,7 @@ GrbZem is a responsive single-page storefront concept for Premier League home sh
 - `backend/routes/`: FlightPHP route handlers.
 - `backend/services/`: application rules, validation, and external API calls.
 - `backend/dao/`: database access classes.
-- `backend/middleware/`: later milestone authentication, authorization, request logging, and error middleware.
+- `backend/middleware/`: JWT authentication, authorization, request logging, and error middleware.
 - `backend/config/`: configuration template and local configuration.
 - `backend/logs/`: local logs; log files are excluded from Git.
 - `backend/public/v1/docs/`: OpenAPI generation and Swagger UI.
@@ -39,12 +39,15 @@ GrbZem is a responsive single-page storefront concept for Premier League home sh
 - Routes handle HTTP input, JSON output, and status codes. They do not access the database directly.
 - Services contain business rules and validation. They are the only layer that calls DAOs.
 - DAOs contain SQL and use PDO prepared statements for values.
-- Store database credentials and any future API secrets in local `backend/config/config.php`; update `config.example.php` when configuration fields change.
+- Store database credentials and the JWT secret in local `backend/config/config.php`; update `config.example.php` when configuration fields change.
 - Open-Meteo does not require an API key. Keep its base URLs and request timeout in the configuration class.
 - Do not add libraries or frameworks beyond the project requirements and the course materials without asking first.
-- Do not implement authentication, authorization middleware, request logging, or full entity management in the frontend until Milestone 4 is requested.
+- Use the shared RestClient for API requests. Handle 401 by clearing the session and redirecting to login. Show 403 without logging out.
+- Register authentication before role middleware. Enforce order ownership and review permissions in services. Derive the customer identity from the verified token.
+- Keep checkout transactional and calculate prices, totals and stock on the server. Refresh order totals when order items change.
+- Never log credentials or tokens. Keep private logs out of the web interface. Update the OpenAPI security requirements when a route changes.
 - Do not implement later-milestone work until asked.
-- Do not run Git or GitHub operations. Eman manages branches, commits, pushes, pull requests, reviewers, and merges.
+- Do not run Git or GitHub operations. I manage branches, commits, pushes, pull requests, reviewers, and merges.
 
 ## Naming conventions
 

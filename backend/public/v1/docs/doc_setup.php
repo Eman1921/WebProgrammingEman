@@ -2,6 +2,8 @@
 
 use OpenApi\Attributes as OA;
 
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
 #[OA\Info(
     title: 'GrbZem API',
     description: 'REST API for the GrbZem Premier League kit shop.',
@@ -15,16 +17,43 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'Message', required: ['message'], properties: [
     new OA\Property(property: 'message', type: 'string', example: 'Kit deleted.')
 ])]
-#[OA\Schema(schema: 'UserInput', required: ['first_name', 'last_name', 'email', 'password_hash', 'role'], properties: [
+#[OA\Schema(schema: 'Login', required: ['email','password'], properties: [
+    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'customer@example.com'),
+    new OA\Property(property: 'password', type: 'string', format: 'password', example: 'Customer123!')
+])]
+#[OA\Schema(schema: 'Register', required: ['first_name','last_name','email','password'], properties: [
     new OA\Property(property: 'first_name', type: 'string', example: 'Alex'),
     new OA\Property(property: 'last_name', type: 'string', example: 'Morgan'),
     new OA\Property(property: 'email', type: 'string', format: 'email', example: 'alex@example.com'),
-    new OA\Property(property: 'password_hash', type: 'string', example: '$2y$...'),
-    new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin'], example: 'customer')
+    new OA\Property(property: 'password', type: 'string', format: 'password', minLength: 8, maxLength: 72)
 ])]
-#[OA\Schema(schema: 'User', allOf: [new OA\Schema(ref: '#/components/schemas/UserInput')], properties: [
-    new OA\Property(property: 'id', type: 'integer', example: 1),
-    new OA\Property(property: 'created_at', type: 'string', format: 'date-time')
+#[OA\Schema(schema: 'UserUpdate', required: ['first_name','last_name','email','role'], properties: [
+    new OA\Property(property: 'first_name', type: 'string', example: 'Alex'),
+    new OA\Property(property: 'last_name', type: 'string', example: 'Morgan'),
+    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'alex@example.com'),
+    new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin']),
+    new OA\Property(property: 'password', type: 'string', format: 'password', description: 'Omit to keep the current password.', minLength: 8, maxLength: 72)
+])]
+#[OA\Schema(schema: 'UserInput', allOf: [new OA\Schema(ref: '#/components/schemas/Register')], required: ['role'], properties: [
+    new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin'])
+])]
+#[OA\Schema(schema: 'User', properties: [
+    new OA\Property(property: 'id', type: 'integer'),
+    new OA\Property(property: 'first_name', type: 'string'),
+    new OA\Property(property: 'last_name', type: 'string'),
+    new OA\Property(property: 'email', type: 'string'),
+    new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin']),
+    new OA\Property(property: 'created_at', type: 'string')
+])]
+#[OA\Schema(schema: 'Session', properties: [
+    new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+    new OA\Property(property: 'token', type: 'string')
+])]
+#[OA\Schema(schema: 'Bag', required: ['items'], properties: [
+    new OA\Property(property: 'items', type: 'array', minItems: 1, items: new OA\Items(type: 'object', required: ['kit_id', 'quantity'], properties: [
+        new OA\Property(property: 'kit_id', type: 'integer', example: 1),
+        new OA\Property(property: 'quantity', type: 'integer', minimum: 1, maximum: 999, example: 1)
+    ]))
 ])]
 #[OA\Schema(schema: 'CategoryInput', required: ['name'], properties: [
     new OA\Property(property: 'name', type: 'string', example: 'Premier League Home Shirts'),
@@ -66,7 +95,7 @@ use OpenApi\Attributes as OA;
 #[OA\Schema(schema: 'OrderItem', allOf: [new OA\Schema(ref: '#/components/schemas/OrderItemInput')], properties: [
     new OA\Property(property: 'id', type: 'integer', example: 1)
 ])]
-#[OA\Schema(schema: 'ReviewInput', required: ['user_id', 'kit_id', 'rating'], properties: [
+#[OA\Schema(schema: 'ReviewInput', required: ['kit_id', 'rating'], description: 'Only administrators can select another author. Customers edit only their own ratings and comments.', properties: [
     new OA\Property(property: 'user_id', type: 'integer', example: 1),
     new OA\Property(property: 'kit_id', type: 'integer', example: 1),
     new OA\Property(property: 'rating', type: 'integer', minimum: 1, maximum: 5, example: 5),

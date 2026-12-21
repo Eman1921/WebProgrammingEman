@@ -15,6 +15,11 @@ class UserDao extends BaseDao
         ]);
     }
 
+    public function get_by_email(string $email): ?array
+    {
+        return $this->query_unique('SELECT * FROM users WHERE email = :email', ['email' => $email]);
+    }
+
     public function get_all(): array
     {
         return $this->query(
